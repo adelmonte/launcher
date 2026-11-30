@@ -29,10 +29,10 @@ fn home() -> PathBuf {
 fn search_paths() -> Vec<(PathBuf, i32)> {
     let h = home();
     vec![
-        (h.join(".local/share/applications"), 4),
-        (h.join(".local/share/flatpak/exports/share/applications"), 3),
-        (PathBuf::from("/usr/share/applications"), 2),
-        (PathBuf::from("/var/lib/flatpak/exports/share/applications"), 1),
+        (h.join(".local/share/applications"), 3),
+        // Sandboxed apps' launchers (native exports them here).
+        (PathBuf::from("/usr/local/share/applications"), 2),
+        (PathBuf::from("/usr/share/applications"), 1),
     ]
 }
 
