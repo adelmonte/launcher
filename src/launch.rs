@@ -162,7 +162,7 @@ pub fn launch_entry(entry: &AppEntry) -> io::Result<()> {
         argv = t;
     }
     let env = [("GIO_LAUNCHED_DESKTOP_FILE".to_string(), entry.desktop_path.clone())];
-    spawn_detached(&argv, entry.working_dir.as_deref(), &env, false)
+    spawn_detached(&argv, entry.working_dir.as_deref(), &env, true)
 }
 
 /// Starts a program fully detached (new session, reparented to init) and
