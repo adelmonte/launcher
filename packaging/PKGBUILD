@@ -11,7 +11,7 @@ optdepends=("xdg-utils: open a .desktop file's location"
             'gtk3: gtk-launch fallback for entries that fail to start')
 makedepends=('cargo')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('faeae66833171bfe3109802de06e73eceb895930e751e1547ba9a5cbf0564977')
+sha256sums=('c363191c054cfbb8ef52602c13555f36dab0a04e0155faa37374eeef62e1b709')
 options=('!lto')
 
 prepare() {
