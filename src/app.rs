@@ -4,7 +4,7 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use gui_toolkit::{
-    ease_out_cubic, Color, CursorIcon, Cx, DrawCx, Event, Icon, KeyEvent, KeyResponse, Keysym, PopupOptions,
+    ease_out_cubic, Color, CursorIcon, Cx, DrawCx, Event, Icon, Icons, KeyEvent, KeyResponse, Keysym, PopupOptions,
     ScrollEvent, Scroller, Shadow, TextInput, TextStyle, TimerId, ToplevelOptions, WindowId, BTN_LEFT, BTN_RIGHT,
 };
 
@@ -1007,6 +1007,10 @@ impl App {
 
     fn reload_applications(&mut self, cx: &mut Cx<App>) {
         self.reload_pending = false;
+        // The toolkit caches icon lookups (misses included) and rasters for
+        // the life of the process; start over so changed icons show up.
+        let (theme, fallback) = (cx.theme().icon_theme.clone(), cx.theme().fallback_icon_theme.clone());
+        *cx.icons() = Icons::new(&theme, fallback.as_deref());
         self.all_apps = desktop::load_applications();
         self.rebuild_by_id();
         self.categories = desktop::organize_by_category(&self.all_apps);
