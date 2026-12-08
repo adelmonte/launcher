@@ -55,15 +55,19 @@ fn main() {
                 Ok(PostAction::Continue)
             });
         }
-        if let Ok(watch) = watch::DirWatch::new(&desktop::watch_dirs()) {
+        let watch = watch::DirWatch::new(&desktop::watch_dirs(), &desktop::icon_dirs()).ok();
+        if let Some(watch) = watch.clone() {
             cx.insert_source(Generic::new(watch, Interest::READ, Mode::Level), |_, watch, app: &mut app::App, cx| {
-                if watch.read_desktop_changes() {
+                let changes = watch.read_changes();
+                if changes.desktop {
                     app.on_desktop_dir_changed(cx);
+                } else if changes.icons {
+                    app.on_icons_changed(cx);
                 }
                 Ok(PostAction::Continue)
             });
         }
-        app::App::new(cx, start_hidden, activation_token)
+        app::App::new(cx, start_hidden, activation_token, watch)
     });
 
     lockfile::cleanup_lock();

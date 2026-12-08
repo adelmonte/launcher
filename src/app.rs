@@ -11,6 +11,7 @@ use gui_toolkit::{
 use crate::desktop::{self, AppEntry};
 use crate::launch::{launch_entry, spawn_detached};
 use crate::lockfile;
+use crate::watch;
 
 const DEFAULT_SIZE: (u32, u32) = (250, 400);
 
@@ -174,11 +175,15 @@ pub struct App {
     visible: bool,
     focus_out_timeout: Option<TimerId>,
     reload_pending: bool,
+    icons_pending: bool,
+    watch: Option<watch::DirWatch>,
 }
 
 impl App {
-    pub fn new(cx: &mut Cx<App>, start_hidden: bool, activation_token: Option<String>) -> App {
+    pub fn new(cx: &mut Cx<App>, start_hidden: bool, activation_token: Option<String>, watch: Option<watch::DirWatch>) -> App {
         let mut app = App::build(activation_token);
+        app.watch = watch;
+        app.watch_icon_files();
         if !start_hidden {
             app.open_window(cx);
             app.visible = true;
@@ -222,6 +227,8 @@ impl App {
             visible: false,
             focus_out_timeout: None,
             reload_pending: false,
+            icons_pending: false,
+            watch: None,
         };
         app.rebuild_by_id();
         app.show_favorites_view();
@@ -1005,13 +1012,41 @@ impl App {
         cx.timeout(Duration::from_millis(500), |app, cx| app.reload_applications(cx));
     }
 
-    fn reload_applications(&mut self, cx: &mut Cx<App>) {
-        self.reload_pending = false;
-        // The toolkit caches icon lookups (misses included) and rasters for
-        // the life of the process; start over so changed icons show up.
+    pub fn on_icons_changed(&mut self, cx: &mut Cx<App>) {
+        if self.reload_pending || self.icons_pending {
+            return;
+        }
+        self.icons_pending = true;
+        cx.timeout(Duration::from_millis(500), |app, cx| {
+            app.icons_pending = false;
+            app.reset_icons(cx);
+            if app.visible {
+                app.redraw(cx);
+            }
+        });
+    }
+
+    /// The toolkit caches icon lookups (misses included) and rasters for the
+    /// life of the process; start over so changed icons show up.
+    fn reset_icons(&mut self, cx: &mut Cx<App>) {
         let (theme, fallback) = (cx.theme().icon_theme.clone(), cx.theme().fallback_icon_theme.clone());
         *cx.icons() = Icons::new(&theme, fallback.as_deref());
+    }
+
+    fn watch_icon_files(&self) {
+        if let Some(watch) = &self.watch {
+            watch.watch_icon_files(self.all_apps.iter().filter_map(|a| match &a.icon {
+                Some(Icon::Path(p)) => Some(p.as_path()),
+                _ => None,
+            }));
+        }
+    }
+
+    fn reload_applications(&mut self, cx: &mut Cx<App>) {
+        self.reload_pending = false;
+        self.reset_icons(cx);
         self.all_apps = desktop::load_applications();
+        self.watch_icon_files();
         self.rebuild_by_id();
         self.categories = desktop::organize_by_category(&self.all_apps);
         if self.visible {

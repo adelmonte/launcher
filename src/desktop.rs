@@ -40,6 +40,20 @@ pub fn watch_dirs() -> Vec<PathBuf> {
     search_paths().into_iter().map(|(p, _)| p).collect()
 }
 
+/// Where the toolkit looks up icons by name.
+pub fn icon_dirs() -> Vec<PathBuf> {
+    let h = home();
+    let data_home = std::env::var_os("XDG_DATA_HOME").map(PathBuf::from).filter(|p| p.is_absolute()).unwrap_or_else(|| h.join(".local/share"));
+    let data_dirs: Vec<PathBuf> = match std::env::var("XDG_DATA_DIRS") {
+        Ok(v) if !v.is_empty() => v.split(':').filter(|s| !s.is_empty()).map(PathBuf::from).collect(),
+        _ => vec![PathBuf::from("/usr/local/share"), PathBuf::from("/usr/share")],
+    };
+    let mut dirs = vec![h.join(".icons"), data_home.join("icons")];
+    dirs.extend(data_dirs.into_iter().map(|d| d.join("icons")));
+    dirs.push(PathBuf::from("/usr/share/pixmaps"));
+    dirs
+}
+
 struct Slot {
     priority: i32,
     entry: Option<AppEntry>,
