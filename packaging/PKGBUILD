@@ -1,6 +1,6 @@
 # Maintainer: adelmonte
 pkgname=launcher
-pkgver=0.2.2
+pkgver=0.2.3
 pkgrel=1
 pkgdesc='An application launcher for Wayland status bars, with favorites, categories and search'
 arch=('x86_64')
