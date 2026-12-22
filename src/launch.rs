@@ -120,9 +120,10 @@ pub fn expand_exec(exec: &str, entry: &AppEntry) -> Option<Vec<String>> {
     shell_parse_argv(&out)
 }
 
-/// Terminals to wrap `Terminal=true` apps in: GIO's list, then a few
-/// common ones it does not know.
+/// Terminals to wrap `Terminal=true` apps in: terminal, GIO's list, then a
+/// few common ones it does not know.
 const TERMINALS: &[(&str, &[&str])] = &[
+    ("terminal", &["-e"]),
     ("xdg-terminal-exec", &[]),
     ("kgx", &["-e"]),
     ("gnome-terminal", &["--"]),
