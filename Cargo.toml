@@ -10,7 +10,7 @@ name = "launcher"
 path = "src/main.rs"
 
 [dependencies]
-gui-toolkit = { git = "https://github.com/adelmonte/gui-toolkit", tag = "v0.1.1" }
+gui-toolkit = { git = "https://github.com/adelmonte/gui-toolkit", tag = "v0.1.4" }
 serde_json = "1"
 libc = "0.2"
 signal-hook = "0.3"
