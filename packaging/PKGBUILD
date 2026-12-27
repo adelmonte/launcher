@@ -6,7 +6,7 @@ pkgdesc='An application launcher for Wayland status bars, with favorites, catego
 arch=('x86_64')
 url='https://github.com/adelmonte/launcher'
 license=('GPL-3.0-or-later')
-depends=('libxkbcommon' 'fontconfig' 'glibc' 'gcc-libs')
+depends=('libxkbcommon' 'fontconfig' 'glibc' 'libgcc')
 optdepends=("xdg-utils: open a .desktop file's location"
             'gtk3: gtk-launch fallback for entries that fail to start')
 makedepends=('cargo')
